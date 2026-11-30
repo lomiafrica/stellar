@@ -9,7 +9,7 @@ This lab lives on its own Railway project named **Stellar**. Mutating demo route
 1. Private Railway project **Stellar**.
 2. Service **lab** from `lomiafrica/stellar` (`main`), Dockerfile at repo root.
 3. Health check: `/health` (SEP-1 remains `/.well-known/stellar.toml`).
-4. Generate a `*.up.railway.app` domain. Do not wait on `stellar.lomi.africa`.
+4. Generate a `*.up.railway.app` domain. `stellar.lomi.africa` is live as of 30 Nov 2026: the Cloudflare Worker in `edge/` proxies that hostname to the Railway service domain, and `PUBLIC_BASE_URL` on this service is set to `https://stellar.lomi.africa` so the toml and SEP links render on the public host.
 5. Lab env only (no production payment-processor secrets; leave `LOMI_MERCHANT_VERIFY_URL` empty):
 
 ```
