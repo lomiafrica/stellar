@@ -4,7 +4,10 @@ const PUBLIC_HOST = "stellar.lomi.africa";
 export default {
   async fetch(request) {
     const incomingUrl = new URL(request.url);
-    const upstreamUrl = new URL(incomingUrl.pathname + incomingUrl.search, UPSTREAM_ORIGIN);
+    const upstreamUrl = new URL(
+      incomingUrl.pathname + incomingUrl.search,
+      UPSTREAM_ORIGIN,
+    );
 
     const headers = new Headers(request.headers);
     headers.delete("host");
