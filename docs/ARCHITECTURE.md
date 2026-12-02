@@ -1,7 +1,7 @@
 # Technical architecture: USDC settlement (lomi.)
 
 **Repo:** [github.com/lomiafrica/stellar](https://github.com/lomiafrica/stellar)  
-**Company:** LOMI. TECHNOLOGIES AFRICA SA (Abidjan)  
+**Company:** LOMI. INC (Delaware). Ivorian subsidiary: LOMI.AFRICA S.A.R.L. (Abidjan)  
 **Network:** Stellar Testnet
 
 lomi. processes merchant payments in UEMOA (XOF). This repo is a standalone lab for a custodial Circle USDC hop on Stellar: same public payout model (`POST /payouts`), merchants never hold keys.
