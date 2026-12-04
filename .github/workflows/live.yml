@@ -41,6 +41,7 @@ jobs:
           name: reconcile-log
           path: reconcile-latest.json
           if-no-files-found: ignore
+          retention-days: 7
       - name: Round trip on testnet
         env:
           MERCHANT_SECRET: ${{ secrets.MERCHANT_SECRET }}
@@ -66,3 +67,4 @@ jobs:
           name: live-proof
           path: live-proof.json
           if-no-files-found: ignore
+          retention-days: 7
