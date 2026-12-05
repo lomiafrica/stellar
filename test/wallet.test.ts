@@ -20,20 +20,6 @@ function tempKeys(): string {
   return mkdtempSync(join(tmpdir(), "lomi-wallet-"));
 }
 
-function chain(partial: Partial<WalletChain> = {}): WalletChain {
-  return {
-    async provision() {},
-    async sponsor() {},
-    async listPayments() {
-      return [];
-    },
-    async submit() {
-      return { hash: "hash" };
-    },
-    ...partial,
-  };
-}
-
 function writeMother(keysDir: string): string {
   const mother = Keypair.random();
   const dir = join(keysDir, "mainnet");
