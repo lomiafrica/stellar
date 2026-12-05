@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -18,6 +18,31 @@ const ORG = "00000000-0000-4000-8000-0000000000ab";
 
 function tempKeys(): string {
   return mkdtempSync(join(tmpdir(), "lomi-wallet-"));
+}
+
+function chain(partial: Partial<WalletChain> = {}): WalletChain {
+  return {
+    async provision() {},
+    async sponsor() {},
+    async listPayments() {
+      return [];
+    },
+    async submit() {
+      return { hash: "hash" };
+    },
+    ...partial,
+  };
+}
+
+function writeMother(keysDir: string): string {
+  const mother = Keypair.random();
+  const dir = join(keysDir, "mainnet");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "omnibus.json"),
+    `${JSON.stringify({ publicKey: mother.publicKey(), secret: mother.secret() })}\n`,
+  );
+  return mother.publicKey();
 }
 
 test("usdc payment list keeps inbound USDC and drops other assets", () => {
@@ -66,6 +91,9 @@ test("ensure creates one custodial account and does not return the secret", asyn
     async provision() {
       provisions += 1;
     },
+    async sponsor() {
+      throw new Error("testnet does not sponsor");
+    },
     async listPayments() {
       return [];
     },
@@ -109,6 +137,9 @@ test("send of 10 submits and 10.01 does not", async () => {
   const chain: WalletChain = {
     async provision() {
       return undefined;
+    },
+    async sponsor() {
+      throw new Error("testnet does not sponsor");
     },
     async listPayments() {
       return [];
@@ -158,10 +189,15 @@ test("send of 10 submits and 10.01 does not", async () => {
   }
 });
 
-test("public network and a bad organization id are refused", async () => {
+test("public network sponsors from the mother omnibus and refuses a missing mother", async () => {
+  const keysDir = tempKeys();
+  let sponsors = 0;
   const chain: WalletChain = {
     async provision() {
       throw new Error("should not provision");
+    },
+    async sponsor() {
+      sponsors += 1;
     },
     async listPayments() {
       return [];
@@ -170,16 +206,44 @@ test("public network and a bad organization id are refused", async () => {
       return { hash: "no" };
     },
   };
-  await assert.rejects(
-    () =>
-      ensureWalletAccount({
-        organizationId: ORG,
-        keysDir: tempKeys(),
-        network: "public",
-        chain,
-      }),
-    /testnet/,
-  );
+  try {
+    await assert.rejects(
+      () =>
+        ensureWalletAccount({
+          organizationId: ORG,
+          keysDir,
+          network: "public",
+          chain,
+        }),
+      /mother omnibus/,
+    );
+    const mother = writeMother(keysDir);
+    const created = await ensureWalletAccount({
+      organizationId: ORG,
+      keysDir,
+      network: "public",
+      chain,
+    });
+    assert.equal(sponsors, 1);
+    assert.equal(created.created, true);
+    assert.notEqual(created.publicKey, mother);
+    assert.equal(JSON.stringify(created).includes("secret"), false);
+    await assert.rejects(
+      () =>
+        submitWalletPayment({
+          organizationId: ORG,
+          keysDir,
+          network: "public",
+          chain,
+          destination: mother,
+          amount: "1",
+          memo: "no",
+        }),
+      /testnet/,
+    );
+  } finally {
+    rmSync(keysDir, { recursive: true, force: true });
+  }
   await assert.rejects(
     () =>
       listWalletPayments({

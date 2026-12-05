@@ -15,6 +15,7 @@ import {
   type HorizonPaymentInput,
   type WalletPayment,
 } from "./payments.js";
+import { createMerchantAccountFromOmnibus } from "../stellar/account.js";
 import { submitOrgUsdcPayment } from "./submit.js";
 import type { WalletChain } from "./service.js";
 
@@ -87,6 +88,12 @@ export function createHorizonWalletChain(): WalletChain {
       const keypair = Keypair.fromSecret(secret);
       await ensureFundedAccount(keypair);
       await establishUsdcTrustline(keypair);
+    },
+    async sponsor(input): Promise<void> {
+      const mother = Keypair.fromSecret(input.motherSecret);
+      const child = Keypair.fromSecret(input.childSecret);
+      await createMerchantAccountFromOmnibus(mother, child);
+      await establishUsdcTrustline(child);
     },
     listPayments: (publicKey) => listHorizonUsdcPayments(publicKey),
     async submit(input): Promise<{ hash: string }> {

@@ -1,10 +1,13 @@
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { canonicalUsdcAmount, memoFits } from "./amounts.js";
+import { readMother } from "./mothers.js";
 import type { WalletPayment } from "./payments.js";
 import { readWallet, writeWallet, type StoredWallet } from "./store.js";
 
 export interface WalletChain {
   provision(secret: string): Promise<void>;
+  /** Mainnet: the mother omnibus creates and funds the merchant account. */
+  sponsor(input: { motherSecret: string; childSecret: string }): Promise<void>;
   listPayments(publicKey: string): Promise<WalletPayment[]>;
   submit(input: {
     secret: string;
@@ -28,7 +31,6 @@ export async function ensureWalletAccount(input: {
   network: WalletNetworkName;
   chain: WalletChain;
 }): Promise<{ publicKey: string; created: boolean }> {
-  assertTestnetWallet(input.network);
   const existing = readWallet(input.keysDir, input.organizationId);
   if (existing) {
     return { publicKey: existing.publicKey, created: false };
@@ -39,7 +41,21 @@ export async function ensureWalletAccount(input: {
     publicKey: keypair.publicKey(),
     secret: keypair.secret(),
   };
-  await input.chain.provision(stored.secret);
+  if (input.network === "public") {
+    const mother = readMother(input.keysDir, "omnibus");
+    if (!mother) {
+      throw new Error(
+        "mother omnibus is not created. Run mainnet:keys before opening merchant addresses.",
+      );
+    }
+    await input.chain.sponsor({
+      motherSecret: mother.secret,
+      childSecret: stored.secret,
+    });
+  } else {
+    assertTestnetWallet(input.network);
+    await input.chain.provision(stored.secret);
+  }
   writeWallet(input.keysDir, stored);
   return { publicKey: stored.publicKey, created: true };
 }
@@ -50,7 +66,6 @@ export async function listWalletPayments(input: {
   network: WalletNetworkName;
   chain: WalletChain;
 }): Promise<{ publicKey: string; payments: WalletPayment[] }> {
-  assertTestnetWallet(input.network);
   const existing = readWallet(input.keysDir, input.organizationId);
   if (!existing) {
     throw new Error("wallet account is not created");

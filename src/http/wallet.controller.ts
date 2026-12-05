@@ -20,6 +20,7 @@ import {
   saveWalletIdempotency,
 } from "../wallet/idempotency.js";
 import { createHorizonWalletChain } from "../wallet/horizon.js";
+import { motherPublicKeys } from "../wallet/mothers.js";
 import {
   ensureWalletAccount,
   listWalletPayments,
@@ -32,6 +33,15 @@ function walletNetwork(): "testnet" | "public" {
 
 @Controller("wallet")
 export class WalletController {
+  @Get("mothers")
+  mothers(
+    @Headers("x-lab-key") labKey?: string,
+    @Headers("authorization") authorization?: string,
+  ) {
+    assertLabMutatingAuth(labKey, authorization);
+    return motherPublicKeys(getKeysDir());
+  }
+
   @Post("accounts")
   async createAccount(
     @Body() body: { organization_id?: string },
@@ -50,7 +60,11 @@ export class WalletController {
         network: walletNetwork(),
         chain: createHorizonWalletChain(),
       });
-      return { public_key: account.publicKey, created: account.created };
+      return {
+        public_key: account.publicKey,
+        created: account.created,
+        network: walletNetwork(),
+      };
     } catch (err) {
       throw new BadRequestException(
         err instanceof Error ? err.message : "wallet account failed",

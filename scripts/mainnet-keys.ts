@@ -19,20 +19,21 @@ function main(): void {
   }
 
   const omnibus = Keypair.random();
+  const alize = Keypair.random();
   const sep10 = Keypair.random();
-  writeFileSync(
-    join(dir, "omnibus.json"),
-    `${JSON.stringify({ publicKey: omnibus.publicKey(), secret: omnibus.secret() }, null, 2)}\n`,
-    { mode: 0o600 },
-  );
-  writeFileSync(
-    join(dir, "sep10.json"),
-    `${JSON.stringify({ publicKey: sep10.publicKey(), secret: sep10.secret() }, null, 2)}\n`,
-    { mode: 0o600 },
-  );
+  const writeKey = (name: string, keypair: Keypair): void => {
+    writeFileSync(
+      join(dir, `${name}.json`),
+      `${JSON.stringify({ publicKey: keypair.publicKey(), secret: keypair.secret() }, null, 2)}\n`,
+      { mode: 0o600 },
+    );
+  };
+  writeKey("omnibus", omnibus);
+  writeKey("alize", alize);
+  writeKey("sep10", sep10);
 
   process.stdout.write(
-    `omnibus ${omnibus.publicKey()}\nsep10 ${sep10.publicKey()}\nWrote secrets under keys/mainnet/ (gitignored).\n`,
+    `omnibus ${omnibus.publicKey()}\nalize ${alize.publicKey()}\nsep10 ${sep10.publicKey()}\nWrote secrets under keys/mainnet/ (gitignored).\n`,
   );
 }
 
