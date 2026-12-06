@@ -4,7 +4,9 @@
   "pnpm": {
     "overrides": {
       "glob@>=14 <14.0.6": "14.0.6",
-      "minimatch@>=11 <11.0.10": "11.0.10"
+      "minimatch@>=11 <11.0.10": "11.0.10",
+      "multer": "^2.5.0",
+      "toml": "^5.0.1"
     }
   },
   "description": "lomi. Stellar testnet lab for custodial USDC settlement",
