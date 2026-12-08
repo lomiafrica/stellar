@@ -31,7 +31,9 @@ export function readMother(
 }
 
 /** Public keys only. A missing file is null, not an error. */
-export function motherPublicKeys(keysDir: string): Record<MotherRole, string | null> {
+export function motherPublicKeys(
+  keysDir: string,
+): Record<MotherRole, string | null> {
   return {
     omnibus: readMother(keysDir, "omnibus")?.publicKey ?? null,
     alize: readMother(keysDir, "alize")?.publicKey ?? null,
