@@ -361,10 +361,14 @@ async function main(): Promise<void> {
   const items: ReadinessItem[] = [];
   const appRoot = getAppRoot();
 
-  // Keys on disk: present, and never the testnet omnibus.
+  // Keys on disk or public key from env: present, and never the testnet omnibus.
   let mainnetPublicKey = "";
   const keyPath = join(getKeysDir(), "mainnet", "omnibus.json");
-  if (!existsSync(keyPath)) {
+  const envPublicKey =
+    process.env.STELLAR_MAINNET_PUBLIC_KEY?.trim() ||
+    process.env.STELLAR_KMS_PUBLIC_KEY?.trim() ||
+    "";
+  if (!existsSync(keyPath) && !envPublicKey) {
     items.push(
       item(
         "keys",
@@ -375,19 +379,23 @@ async function main(): Promise<void> {
       ),
     );
   } else {
-    // SAFETY: written by scripts/mainnet-keys.ts.
-    const stored = JSON.parse(readFileSync(keyPath, "utf8")) as {
-      publicKey: string;
-    };
-    mainnetPublicKey = stored.publicKey;
+    let resolvedKey = envPublicKey;
+    if (existsSync(keyPath)) {
+      // SAFETY: written by scripts/mainnet-keys.ts.
+      const stored = JSON.parse(readFileSync(keyPath, "utf8")) as {
+        publicKey: string;
+      };
+      resolvedKey = stored.publicKey;
+    }
+    mainnetPublicKey = resolvedKey;
     try {
-      assertNotTestnetOmnibus(stored.publicKey);
+      assertNotTestnetOmnibus(resolvedKey);
       items.push(
         item(
           "keys",
           "new mainnet keys",
           "ready",
-          `omnibus ${stored.publicKey.slice(0, 12)}…`,
+          `omnibus ${resolvedKey.slice(0, 12)}…`,
         ),
       );
     } catch (err) {
