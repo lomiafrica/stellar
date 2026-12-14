@@ -60,6 +60,14 @@ test("mainnet toml is unpublished and refuses the testnet omnibus", () => {
     rendered,
     /TRANSFER_SERVER="https:\/\/anchor.example.test\/sep6"/,
   );
+  assert.match(
+    rendered,
+    /WEB_AUTH_ENDPOINT="https:\/\/anchor.example.test\/auth"/,
+  );
+  assert.match(
+    rendered,
+    /DIRECT_PAYMENT_SERVER="https:\/\/anchor.example.test\/sep31"/,
+  );
 });
 
 const TEMPLATE = `NETWORK_PASSPHRASE="Test SDF Network ; September 2015"

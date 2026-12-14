@@ -1,16 +1,16 @@
-# Mainnet SEP-1 discovery file for lomi.africa.
+# Not served yet. Filled with mainnet omnibus key; serve only after anchor.lomi.africa is live.
 NETWORK_PASSPHRASE="Public Global Stellar Network ; September 2015"
 ACCOUNTS=["GCK53O55RLLES3CICGN6KHPMGTMLWDISTWSUHJD7QOXHLI4TWXLYKOSK"]
 SIGNING_KEY="GB3KHVUEJD25HQK4QBFAH7NYAPFBGRL6NXB43QUGYKM4CMEKIFZV3ZNI"
-TRANSFER_SERVER="https://anchor-production-5059.up.railway.app/sep6"
-TRANSFER_SERVER_SEP0024="https://anchor-production-5059.up.railway.app/sep24"
-WEB_AUTH_ENDPOINT="https://anchor-production-5059.up.railway.app/auth"
-KYC_SERVER="https://anchor-production-5059.up.railway.app/sep12"
-DIRECT_PAYMENT_SERVER="https://stellar.lomi.africa/anchor/sep31"
-ANCHOR_QUOTE_SERVER="https://anchor-production-5059.up.railway.app/sep38"
+TRANSFER_SERVER="https://anchor.lomi.africa/sep6"
+TRANSFER_SERVER_SEP0024="https://anchor.lomi.africa/sep24"
+WEB_AUTH_ENDPOINT="https://anchor.lomi.africa/auth"
+KYC_SERVER="https://anchor.lomi.africa/sep12"
+DIRECT_PAYMENT_SERVER="https://anchor.lomi.africa/sep31"
+ANCHOR_QUOTE_SERVER="https://anchor.lomi.africa/sep38"
 ORG_NAME="lomi.africa SARL"
 ORG_URL="https://lomi.africa"
-ORG_DESCRIPTION="Custodial USDC settlement on Stellar for UEMOA merchant payouts."
+ORG_DESCRIPTION="Custodial USDC settlement on Stellar for UEMOA merchant payouts. Not deployed."
 DOCUMENTATION="https://github.com/lomiafrica/stellar/blob/main/docs/MAINNET.md"
 
 [[CURRENCIES]]
@@ -18,19 +18,19 @@ code = "XOF"
 issuer = "GCK53O55RLLES3CICGN6KHPMGTMLWDISTWSUHJD7QOXHLI4TWXLYKOSK"
 display_decimals = 0
 name = "CFA Franc BCEAO"
-desc = "XOF metadata for SEP-1. Last mile is Wave/MTN/SPI. Not an issued token."
+desc = "XOF metadata for SEP-1. Last mile is Wave/MTN/SPI. Not an issued token. Not deployed."
 is_asset_anchored = true
 anchor_asset_type = "fiat"
 anchor_asset = "XOF"
-status = "live"
+status = "test"
 
 [[CURRENCIES]]
 code = "USDC"
 issuer = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
 display_decimals = 2
 name = "USD Coin"
-desc = "Circle USDC on Stellar public network."
+desc = "Circle USDC on Stellar public. Not served until mainnet anchor launch."
 is_asset_anchored = true
 anchor_asset_type = "fiat"
 anchor_asset = "USD"
-status = "live"
+status = "test"

@@ -361,13 +361,10 @@ async function main(): Promise<void> {
   const items: ReadinessItem[] = [];
   const appRoot = getAppRoot();
 
-  // Keys on disk or public key from env: present, and never the testnet omnibus.
+  // Keys on disk or sealed public key from env: present, consistent, and never the testnet omnibus.
   let mainnetPublicKey = "";
   const keyPath = join(getKeysDir(), "mainnet", "omnibus.json");
-  const envPublicKey =
-    process.env.STELLAR_MAINNET_PUBLIC_KEY?.trim() ||
-    process.env.STELLAR_KMS_PUBLIC_KEY?.trim() ||
-    "";
+  const envPublicKey = process.env.STELLAR_KMS_PUBLIC_KEY?.trim() ?? "";
   if (!existsSync(keyPath) && !envPublicKey) {
     items.push(
       item(
@@ -379,35 +376,48 @@ async function main(): Promise<void> {
       ),
     );
   } else {
-    let resolvedKey = envPublicKey;
+    let fileKey = "";
     if (existsSync(keyPath)) {
       // SAFETY: written by scripts/mainnet-keys.ts.
       const stored = JSON.parse(readFileSync(keyPath, "utf8")) as {
         publicKey: string;
       };
-      resolvedKey = stored.publicKey;
+      fileKey = stored.publicKey;
     }
-    mainnetPublicKey = resolvedKey;
-    try {
-      assertNotTestnetOmnibus(resolvedKey);
-      items.push(
-        item(
-          "keys",
-          "new mainnet keys",
-          "ready",
-          `omnibus ${resolvedKey.slice(0, 12)}…`,
-        ),
-      );
-    } catch (err) {
+    if (fileKey && envPublicKey && fileKey !== envPublicKey) {
       items.push(
         item(
           "keys",
           "new mainnet keys",
           "not",
-          err instanceof Error ? err.message : String(err),
-          "Generate a new mainnet account.",
+          "keys/mainnet/omnibus.json does not match STELLAR_KMS_PUBLIC_KEY",
+          "Shred the stale keys/mainnet/omnibus.json or re-run pnpm mainnet:seal.",
         ),
       );
+    } else {
+      const resolvedKey = fileKey || envPublicKey;
+      mainnetPublicKey = resolvedKey;
+      try {
+        assertNotTestnetOmnibus(resolvedKey);
+        items.push(
+          item(
+            "keys",
+            "new mainnet keys",
+            "ready",
+            `omnibus ${resolvedKey.slice(0, 12)}…`,
+          ),
+        );
+      } catch (err) {
+        items.push(
+          item(
+            "keys",
+            "new mainnet keys",
+            "not",
+            err instanceof Error ? err.message : String(err),
+            "Generate a new mainnet account.",
+          ),
+        );
+      }
     }
   }
 
