@@ -28,7 +28,7 @@ items:
         - CI
         - SN
   - id: stellar:USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN
-    distribution_account: REPLACE_WITH_NEW_MAINNET_G
+    distribution_account: GCK53O55RLLES3CICGN6KHPMGTMLWDISTWSUHJD7QOXHLI4TWXLYKOSK
     significant_decimals: 7
     sep6:
       enabled: true

@@ -69,6 +69,27 @@ export function renderStellarToml(
     body = body.replaceAll("{{OMNIBUS_PUBLIC_KEY}}", input.omnibusPublicKey);
   }
   body = body.replaceAll("{{ANCHOR_PUBLIC_URL}}", anchor);
+  if (input.anchorPublicUrl) {
+    body = body
+      .replace(/TRANSFER_SERVER="[^"]+"/g, `TRANSFER_SERVER="${anchor}/sep6"`)
+      .replace(
+        /TRANSFER_SERVER_SEP0024="[^"]+"/g,
+        `TRANSFER_SERVER_SEP0024="${anchor}/sep24"`,
+      )
+      .replace(
+        /WEB_AUTH_ENDPOINT="[^"]+"/g,
+        `WEB_AUTH_ENDPOINT="${input.webAuthEndpoint ? webAuth : `${anchor}/auth`}"`,
+      )
+      .replace(/KYC_SERVER="[^"]+"/g, `KYC_SERVER="${anchor}/sep12"`)
+      .replace(
+        /DIRECT_PAYMENT_SERVER="[^"]+"/g,
+        `DIRECT_PAYMENT_SERVER="${anchor}/sep31"`,
+      )
+      .replace(
+        /ANCHOR_QUOTE_SERVER="[^"]+"/g,
+        `ANCHOR_QUOTE_SERVER="${anchor}/sep38"`,
+      );
+  }
   body = body.replaceAll("{{WEB_AUTH_ENDPOINT}}", webAuth);
   body = body.replaceAll("{{SIGNING_KEY}}", signingKey);
   if (input.omnibusPublicKey) {
