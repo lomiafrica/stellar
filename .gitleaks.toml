@@ -1,0 +1,16 @@
+# Keeps every default gitleaks rule.
+[extend]
+useDefault = true
+
+# public/stellar.mainnet.toml line 4: SEP-1 SIGNING_KEY is the account's PUBLIC key
+# (starts with G) and is meant to be published. Only that exact shape is allowed;
+# anything else on that line (e.g. an S... secret seed) is still reported.
+[[rules]]
+id = "generic-api-key"
+
+    [[rules.allowlists]]
+    description = "SEP-1 SIGNING_KEY holds a public Stellar account id (G...)"
+    condition = "AND"
+    regexTarget = "line"
+    regexes = ['''^\s*SIGNING_KEY\s*=\s*"G[A-Z2-7]{55}"\s*$''']
+    paths = ['''public/stellar\.mainnet\.toml$''']
