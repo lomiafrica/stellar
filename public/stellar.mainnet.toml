@@ -1,7 +1,8 @@
-# Not served yet. Filled with mainnet omnibus key; serve only after anchor.lomi.africa is live.
+# Live mainnet SEP-1 file served at https://lomi.africa/.well-known/stellar.toml
+# Testnet lab remains isolated at https://stellar.lomi.africa/.well-known/stellar.toml
 NETWORK_PASSPHRASE="Public Global Stellar Network ; September 2015"
 ACCOUNTS=["GCK53O55RLLES3CICGN6KHPMGTMLWDISTWSUHJD7QOXHLI4TWXLYKOSK"]
-SIGNING_KEY="GB3KHVUEJD25HQK4QBFAH7NYAPFBGRL6NXB43QUGYKM4CMEKIFZV3ZNI"
+SIGNING_KEY="GCM3D2HW5JFFL5EUFPHNAJRZJH5QJQMQP3RZK4EKYOZRPH36MWWV5OBY"
 TRANSFER_SERVER="https://anchor.lomi.africa/sep6"
 TRANSFER_SERVER_SEP0024="https://anchor.lomi.africa/sep24"
 WEB_AUTH_ENDPOINT="https://anchor.lomi.africa/auth"
@@ -10,27 +11,27 @@ DIRECT_PAYMENT_SERVER="https://anchor.lomi.africa/sep31"
 ANCHOR_QUOTE_SERVER="https://anchor.lomi.africa/sep38"
 ORG_NAME="lomi.africa SARL"
 ORG_URL="https://lomi.africa"
-ORG_DESCRIPTION="Custodial USDC settlement on Stellar for UEMOA merchant payouts. Not deployed."
-DOCUMENTATION="https://github.com/lomiafrica/stellar/blob/main/docs/MAINNET.md"
+ORG_DESCRIPTION="Custodial USDC settlement on Stellar for UEMOA merchant payouts."
+DOCUMENTATION="https://docs.lomi.africa/build/money/stellar"
 
 [[CURRENCIES]]
 code = "XOF"
 issuer = "GCK53O55RLLES3CICGN6KHPMGTMLWDISTWSUHJD7QOXHLI4TWXLYKOSK"
 display_decimals = 0
 name = "CFA Franc BCEAO"
-desc = "XOF metadata for SEP-1. Last mile is Wave/MTN/SPI. Not an issued token. Not deployed."
+desc = "Off-chain XOF fiat rail (Wave, MTN Mobile Money, BCEAO pi-SPI); not an issued Stellar token."
 is_asset_anchored = true
 anchor_asset_type = "fiat"
 anchor_asset = "XOF"
-status = "test"
+status = "live"
 
 [[CURRENCIES]]
 code = "USDC"
 issuer = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
 display_decimals = 2
 name = "USD Coin"
-desc = "Circle USDC on Stellar public. Not served until mainnet anchor launch."
+desc = "Circle USDC on Stellar Public used for UEMOA merchant settlement."
 is_asset_anchored = true
 anchor_asset_type = "fiat"
 anchor_asset = "USD"
-status = "test"
+status = "live"
