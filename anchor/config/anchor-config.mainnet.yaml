@@ -43,6 +43,7 @@ sep24:
     jwt_expiration: 3600
 sep31:
   enabled: true
+  deposit_info_generator_type: self
 sep38:
   enabled: true
 assets:
