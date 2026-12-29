@@ -14,7 +14,7 @@ platform_api:
   auth:
     type: api_key
 callback_api:
-  base_url: https://lab-production-5fac.up.railway.app/anchor
+  base_url: http://lab.railway.internal:3456/anchor
   auth:
     type: api_key
 data:
@@ -28,18 +28,18 @@ sep6:
   enabled: true
 sep10:
   enabled: true
-  home_domains: lab-production-5fac.up.railway.app,lomi.africa
-  web_auth_domain: anchor-production-5059.up.railway.app
+  home_domains: stellar.lomi.africa,lomi.africa
+  web_auth_domain: anchor-testnet.lomi.africa
   client_attribution_required: false
 sep12:
   enabled: true
 sep24:
   enabled: true
   interactive_url:
-    base_url: https://lab-production-5fac.up.railway.app/anchor/sep24/interactive
+    base_url: https://stellar.lomi.africa/anchor/sep24/interactive
     jwt_expiration: 3600
   more_info_url:
-    base_url: https://lab-production-5fac.up.railway.app/anchor/sep24/more_info
+    base_url: https://stellar.lomi.africa/anchor/sep24/more_info
     jwt_expiration: 3600
 sep31:
   enabled: false

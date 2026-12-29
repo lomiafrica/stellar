@@ -1,4 +1,4 @@
-const UPSTREAM_ORIGIN = "https://lab-production-5fac.up.railway.app";
+const UPSTREAM_ORIGIN = "https://stellar-lab.lomi.africa";
 const PUBLIC_HOST = "stellar.lomi.africa";
 
 export default {
