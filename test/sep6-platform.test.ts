@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   driveSep6Once,
   planSep6Action,
+  startSep6Schedule,
   quotedSettlementAmount,
 } from "../src/anchor/sep6-platform.js";
 import { createSep38Quote, XOF_PER_EUR } from "../src/anchor/sep38.js";
@@ -92,4 +93,35 @@ test("on-chain send stays off unless the driver is enabled", async () => {
   });
   assert.deepEqual(calls, []);
   assert.deepEqual(result.skipped, ["tx4"]);
+});
+
+test("simulated SEP-6 scheduler does not start on mainnet", () => {
+  const names = ["STELLAR_NETWORK", "PLATFORM_API_URL"] as const;
+  const previous = names.map((name) => process.env[name]);
+  const originalInterval = globalThis.setInterval;
+  const originalFetch = globalThis.fetch;
+  let intervals = 0;
+  globalThis.setInterval = (() => {
+    intervals += 1;
+    throw new Error("unexpected interval");
+  }) as typeof setInterval;
+  globalThis.fetch = (() => {
+    throw new Error("unexpected fetch");
+  }) as typeof fetch;
+  try {
+    process.env.PLATFORM_API_URL = "http://anchor.invalid";
+    for (const network of ["public", "mainnet"]) {
+      process.env.STELLAR_NETWORK = network;
+      startSep6Schedule();
+    }
+    assert.equal(intervals, 0);
+  } finally {
+    globalThis.setInterval = originalInterval;
+    globalThis.fetch = originalFetch;
+    names.forEach((name, i) => {
+      const value = previous[i];
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    });
+  }
 });

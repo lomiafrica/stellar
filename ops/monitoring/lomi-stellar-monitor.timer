@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Stellar and Alizé every 5 minutes
+
+[Timer]
+OnCalendar=*:1/5
+AccuracySec=10s
+Unit=lomi-stellar-monitor.service
+
+[Install]
+WantedBy=timers.target

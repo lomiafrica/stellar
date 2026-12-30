@@ -269,6 +269,13 @@ let timer: ReturnType<typeof setInterval> | undefined;
 export function startSep6Schedule(): void {
   if (timer) return;
   if (!platformBase()) return;
+  // This driver simulates settlements without verifying that funds arrived.
+  // Keep it on testnet; mainnet must only advance after confirmed payments.
+  const network = (process.env.STELLAR_NETWORK ?? "testnet").trim().toLowerCase();
+  if (network === "public" || network === "mainnet") {
+    log("sep6.driver_disabled", { reason: "simulated driver is testnet only" });
+    return;
+  }
   const seconds = Number(process.env.SEP6_POLL_SECONDS ?? "60");
   const span = (Number.isFinite(seconds) && seconds > 0 ? seconds : 60) * 1000;
   const tick = () => {
