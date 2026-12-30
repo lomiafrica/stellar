@@ -14,7 +14,7 @@ platform_api:
   auth:
     type: api_key
 callback_api:
-  base_url: http://callback-mainnet.railway.internal:3456/anchor
+  base_url: https://callback-mainnet-production.up.railway.app/anchor
   auth:
     type: api_key
 data:
