@@ -1,0 +1,11 @@
+[Unit]
+Description=Send daily Stellar summary at 08:10 GMT
+
+[Timer]
+OnCalendar=*-*-* 08:10:00 UTC
+Persistent=true
+AccuracySec=1min
+Unit=lomi-stellar-daily.service
+
+[Install]
+WantedBy=timers.target
