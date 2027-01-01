@@ -1,0 +1,14 @@
+# Hardening snippet for anchor.lomi.africa in lomi-caddy (Caddyfile.live-dns).
+# Include inside the anchor.lomi.africa handle block before reverse_proxy anchor-mainnet:8080.
+# Rejects SEP-10 /auth requests whose client_domain query parameter is not a bare hostname
+# (blocks path/fragment tricks like dpaste.com/2AWNMTWZU.txt# and IP literal SSRF probes).
+
+@bad_client_domain {
+	path /auth
+	query client_domain=*
+	not expression `{query.client_domain}.matches("^(?i)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$")`
+}
+handle @bad_client_domain {
+	header Content-Type application/json
+	respond `{"error":"invalid client_domain"}` 400
+}

@@ -36,3 +36,22 @@ with tempfile.TemporaryDirectory() as td:
  step(); assert len(sent)==3
  step(); assert len(sent)==3
 print("alert state tests passed")
+
+# SEP-31 unfunded vs funded transaction alerting
+now = time.time()
+old_ts = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(now - 3 * 3600))
+funded_ts = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(now - 45 * 60))
+orig_pg = m.pg
+try:
+ m.pg = lambda db, sql: [
+  {"sep": "sep31", "id": "unfunded-1", "kind": "payment", "status": "pending_receiver", "started_at": old_ts, "updated_at": old_ts, "stellar_transaction_id": None, "transfer_received_at": None},
+  {"sep": "sep31", "id": "unfunded-2", "kind": "payment", "status": "pending_sender", "started_at": old_ts, "updated_at": old_ts, "stellar_transaction_id": None, "transfer_received_at": None},
+  {"sep": "sep31", "id": "funded-1", "kind": "payment", "status": "pending_receiver", "started_at": funded_ts, "updated_at": funded_ts, "stellar_transaction_id": "txhash123", "transfer_received_at": funded_ts},
+ ]
+ alerts = m.transactions("mainnet", now - 86400, now)
+ assert "mainnet:sep31:unfunded-1" not in alerts
+ assert "mainnet:sep31:unfunded-2" not in alerts
+ assert "mainnet:sep31:funded-1" in alerts and "funded" in alerts["mainnet:sep31:funded-1"]
+finally:
+ m.pg = orig_pg
+print("sep31 monitor filter tests passed")

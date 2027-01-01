@@ -54,3 +54,43 @@ export function rateLimitOk(
 export function resetRateLimitForTests(): void {
   hits.clear();
 }
+
+const CLIENT_DOMAIN_RE =
+  /^(?=.{4,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
+const SEP10_WINDOW_MS = 60_000;
+const SEP10_MAX_PER_ACCOUNT = 10;
+const sep10Hits = new Map<string, number[]>();
+
+/**
+ * Strict SEP-10 client_domain validation: bare RFC 1035 hostname only.
+ * Rejects paths, fragments (e.g. dpaste.com/...#), queries, ports, IP literals,
+ * and single-label local hostnames.
+ */
+export function isValidClientDomain(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed !== value) return false;
+  if (/[/#?@:\s]/.test(trimmed)) return false;
+  return CLIENT_DOMAIN_RE.test(trimmed);
+}
+
+/** Sliding-window SEP-10 rate limit keyed by Stellar account (or client IP). */
+export function sep10RateLimitOk(
+  accountKey: string,
+  now = Date.now(),
+  max = SEP10_MAX_PER_ACCOUNT,
+): boolean {
+  const recent = (sep10Hits.get(accountKey) ?? []).filter(
+    (at) => now - at < SEP10_WINDOW_MS,
+  );
+  if (recent.length >= max) {
+    sep10Hits.set(accountKey, recent);
+    return false;
+  }
+  recent.push(now);
+  sep10Hits.set(accountKey, recent);
+  return true;
+}
+
+export function resetSep10RateLimitForTests(): void {
+  sep10Hits.clear();
+}
