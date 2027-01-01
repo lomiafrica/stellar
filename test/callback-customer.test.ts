@@ -1,3 +1,4 @@
+import { BadRequestException } from "@nestjs/common";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -5,6 +6,7 @@ import {
   toCallbackCustomer,
 } from "../src/anchor/callback-customer.js";
 import { readSep12PutEmail } from "../src/anchor/merchant-verify.js";
+import { AnchorController } from "../src/http/anchor.controller.js";
 
 test("toCallbackCustomer nests NEEDS_INFO fields for the platform callback API", () => {
   const body = toCallbackCustomer({
@@ -71,5 +73,20 @@ test("callbackAuthOk accepts X-Api-Key or Bearer when secret is set", () => {
   } finally {
     if (previous === undefined) delete process.env.CALLBACK_AUTH_SECRET;
     else process.env.CALLBACK_AUTH_SECRET = previous;
+  }
+});
+
+test("callbackCustomerPut returns 400 on empty, malformed, or missing-account body", async () => {
+  const prevSecret = process.env.CALLBACK_AUTH_SECRET;
+  process.env.CALLBACK_AUTH_SECRET = "test-cb-secret";
+  const controller = new AnchorController();
+  try {
+    await assert.rejects(() => controller.callbackCustomerPut("test-cb-secret", undefined, undefined), BadRequestException);
+    await assert.rejects(() => controller.callbackCustomerPut("test-cb-secret", undefined, null), BadRequestException);
+    await assert.rejects(() => controller.callbackCustomerPut("test-cb-secret", undefined, []), BadRequestException);
+    await assert.rejects(() => controller.callbackCustomerPut("test-cb-secret", undefined, {}), BadRequestException);
+  } finally {
+    if (prevSecret === undefined) delete process.env.CALLBACK_AUTH_SECRET;
+    else process.env.CALLBACK_AUTH_SECRET = prevSecret;
   }
 });

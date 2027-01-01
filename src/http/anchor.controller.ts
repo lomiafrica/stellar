@@ -38,7 +38,10 @@ import {
   verifySep12Customer,
   type Sep12PutBody,
 } from "../anchor/merchant-verify.js";
-import { patchPlatformTransaction } from "../anchor/platform-patch.js";
+import {
+  patchPlatformTransaction,
+  sep24NextPlatformStatus,
+} from "../anchor/platform-patch.js";
 import {
   renderSep24CreditReceipt,
   renderSep24FlowPage,
@@ -154,34 +157,50 @@ export class AnchorController {
     @Headers("x-api-key") apiKey: string | undefined,
     @Headers("authorization") authorization: string | undefined,
     @Body()
-    body: Sep12PutBody & {
-      account?: string;
-      id?: string;
-      type?: string;
-    },
+    body: unknown,
   ) {
     if (!callbackAuthOk(apiKey, authorization)) {
       throw new UnauthorizedException("Callback API key required");
     }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new BadRequestException("Request body must be a JSON object");
+    }
+    const payload = body as Sep12PutBody & {
+      account?: unknown;
+      id?: unknown;
+      type?: unknown;
+    };
+    const account =
+      typeof payload.account === "string" && payload.account.trim()
+        ? payload.account.trim()
+        : typeof payload.id === "string" && payload.id.trim()
+          ? payload.id.trim()
+          : undefined;
+    if (!account) {
+      throw new BadRequestException("account or id is required");
+    }
+    const type =
+      typeof payload.type === "string" && payload.type.trim()
+        ? payload.type.trim()
+        : "sep24";
     const customer = await upsertSep12Customer({
-      account: body.account ?? body.id,
-      type: body.type ?? "sep24",
-      email: readSep12PutEmail(body),
+      account,
+      type,
+      email: readSep12PutEmail(payload),
     });
     return toCallbackCustomer(customer);
   }
 
   @Post("sep12/customer")
-  async sep12Customer(
-    @Body()
-    body: {
-      account?: string;
-      type?: string;
-    },
-  ) {
+  async sep12Customer(@Body() body: unknown) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new BadRequestException("Request body must be a JSON object");
+    }
+    const payload = body as { account?: unknown; type?: unknown };
     return verifySep12Customer({
-      account: body.account,
-      type: body.type,
+      account:
+        typeof payload.account === "string" ? payload.account : undefined,
+      type: typeof payload.type === "string" ? payload.type : undefined,
     });
   }
 
@@ -272,11 +291,15 @@ export class AnchorController {
       payoutId,
       kind: kind === "withdraw" ? "withdraw" : "deposit",
     });
+    const sep24Kind = kind === "withdraw" ? "withdraw" : "deposit";
     let platform: { ok: boolean; detail: string } | undefined;
     if (decoded.transactionId ?? body.transaction_id) {
+      // dispatchLastMile is sandbox-only; never mark a SEP-24 transaction
+      // completed until fiat or on-chain settlement is actually confirmed.
+      const nextStatus = sep24NextPlatformStatus(sep24Kind, false);
       platform = await patchPlatformTransaction({
         transactionId: payoutId,
-        status: "completed",
+        status: nextStatus,
         message: lastMile.message,
       });
     }

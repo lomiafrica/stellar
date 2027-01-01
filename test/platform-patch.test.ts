@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   patchPlatformTransaction,
+  platformApiAuthSecret,
+  platformApiHeaders,
+  sep24NextPlatformStatus,
   type PlatformFetch,
 } from "../src/anchor/platform-patch.js";
 
@@ -74,4 +77,35 @@ test("platform patch gives up after the last retry", async () => {
   assert.equal(calls, 5);
   assert.match(result.detail, /ECONNREFUSED/);
   restore();
+});
+
+test("platform API auth prefers PLATFORM_API_AUTH_SECRET over CALLBACK_AUTH_SECRET", () => {
+  const prevPlatform = process.env.PLATFORM_API_AUTH_SECRET;
+  const prevSecretPlatform = process.env.SECRET_PLATFORM_API_AUTH_SECRET;
+  const prevCallback = process.env.CALLBACK_AUTH_SECRET;
+  try {
+    process.env.CALLBACK_AUTH_SECRET = "callback-only-key";
+    delete process.env.PLATFORM_API_AUTH_SECRET;
+    delete process.env.SECRET_PLATFORM_API_AUTH_SECRET;
+    assert.equal(platformApiAuthSecret(), "callback-only-key");
+    process.env.SECRET_PLATFORM_API_AUTH_SECRET = "secret-platform-key";
+    assert.equal(platformApiAuthSecret(), "secret-platform-key");
+    process.env.PLATFORM_API_AUTH_SECRET = "platform-key";
+    assert.equal(platformApiAuthSecret(), "platform-key");
+    assert.equal(platformApiHeaders()["X-Api-Key"], "platform-key");
+  } finally {
+    if (prevPlatform === undefined) delete process.env.PLATFORM_API_AUTH_SECRET;
+    else process.env.PLATFORM_API_AUTH_SECRET = prevPlatform;
+    if (prevSecretPlatform === undefined) delete process.env.SECRET_PLATFORM_API_AUTH_SECRET;
+    else process.env.SECRET_PLATFORM_API_AUTH_SECRET = prevSecretPlatform;
+    if (prevCallback === undefined) delete process.env.CALLBACK_AUTH_SECRET;
+    else process.env.CALLBACK_AUTH_SECRET = prevCallback;
+  }
+});
+
+test("sep24NextPlatformStatus never returns completed when unconfirmed", () => {
+  assert.equal(sep24NextPlatformStatus("deposit", false), "pending_user_transfer_start");
+  assert.equal(sep24NextPlatformStatus("withdraw", false), "pending_user_transfer_start");
+  assert.equal(sep24NextPlatformStatus("deposit", true), "completed");
+  assert.equal(sep24NextPlatformStatus("withdraw", true), "completed");
 });
