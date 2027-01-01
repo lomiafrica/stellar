@@ -8,6 +8,7 @@ import {
 } from "express";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import { startSep31Schedule } from "./anchor/sep31-platform.js";
 import { startSep6Schedule } from "./anchor/sep6-platform.js";
 import { assertDeployNetwork, PORT } from "./config.js";
 import { AppModule } from "./http/app.module.js";
@@ -62,6 +63,7 @@ async function bootstrap() {
   });
   startReconcileSchedule();
   startSep6Schedule();
+  startSep31Schedule();
 }
 
 bootstrap();

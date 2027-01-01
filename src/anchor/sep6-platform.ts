@@ -7,6 +7,7 @@ import {
 } from "../json.js";
 import { assertQuoteUsable } from "./sep38.js";
 import { log } from "../ops/log.js";
+import { platformApiHeaders } from "./platform-patch.js";
 
 export type Sep6Kind = "deposit" | "withdrawal";
 
@@ -200,18 +201,8 @@ function platformBase(): string {
   return (process.env.PLATFORM_API_URL ?? "").replace(/\/$/, "");
 }
 
-type PlatformHeaders = {
-  "Content-Type": string;
-  "X-Api-Key"?: string;
-};
-
-function platformHeaders(): PlatformHeaders {
-  const headers: PlatformHeaders = {
-    "Content-Type": "application/json",
-  };
-  const secret = process.env.CALLBACK_AUTH_SECRET?.trim() ?? "";
-  if (secret) headers["X-Api-Key"] = secret;
-  return headers;
+function platformHeaders() {
+  return platformApiHeaders();
 }
 
 export async function listPlatformSep6(): Promise<Sep6Transaction[]> {
