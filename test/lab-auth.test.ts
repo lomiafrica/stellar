@@ -1,3 +1,4 @@
+import { isValidClientDomain, resetSep10RateLimitForTests, sep10RateLimitOk } from "../src/http/security.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -64,4 +65,28 @@ test("assertLabMutatingAuth is 401 on a bad key", () => {
     if (previousKey === undefined) delete process.env.LAB_API_KEY;
     else process.env.LAB_API_KEY = previousKey;
   }
+});
+
+test("isValidClientDomain accepts bare hostnames and rejects paths, fragments, and IPs", () => {
+  assert.equal(isValidClientDomain("lomi.africa"), true);
+  assert.equal(isValidClientDomain("wallet.example.com"), true);
+  assert.equal(isValidClientDomain("dpaste.com/2AWNMTWZU.txt#"), false);
+  assert.equal(isValidClientDomain("example.com/path"), false);
+  assert.equal(isValidClientDomain("example.com#frag"), false);
+  assert.equal(isValidClientDomain("127.0.0.1"), false);
+  assert.equal(isValidClientDomain("169.254.169.254"), false);
+  assert.equal(isValidClientDomain("localhost"), false);
+  assert.equal(isValidClientDomain("example.com:8080"), false);
+  assert.equal(isValidClientDomain(""), false);
+});
+
+test("sep10RateLimitOk caps challenges per account per minute", () => {
+  resetSep10RateLimitForTests();
+  const acct = "GDSCUMCLGJNE7EKI6GFDLRIEQKBGR236RFCVYRKZ25YDDGAPZRJUOSQW";
+  const t0 = 1_700_000_000_000;
+  for (let i = 0; i < 10; i += 1) {
+    assert.equal(sep10RateLimitOk(acct, t0 + i * 100), true);
+  }
+  assert.equal(sep10RateLimitOk(acct, t0 + 1_500), false);
+  assert.equal(sep10RateLimitOk(acct, t0 + 61_000), true);
 });

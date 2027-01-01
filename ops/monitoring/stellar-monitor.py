@@ -172,7 +172,7 @@ def sqltime(t):
 
 
 TX_UNION = " union all ".join(
-    f"select '{sep}' as sep, id, {"'payment'" if sep == 'sep31' else 'kind'} as kind, status, started_at, updated_at from {sep}_transaction"
+    f"select '{sep}' as sep, id, {"'payment'" if sep == 'sep31' else 'kind'} as kind, status, started_at, updated_at, stellar_transaction_id, transfer_received_at from {sep}_transaction"
     for sep in ("sep6", "sep24", "sep31")
 )
 
@@ -203,6 +203,14 @@ def transactions(network, since, now):
         elif status == "incomplete":
             # Usually a user who left before submitting anything.
             continue
+        elif r.get("sep") == "sep31" and status in ("pending_sender", "pending_receiver"):
+            funded = bool(r.get("stellar_transaction_id") or r.get("transfer_received_at"))
+            if not funded:
+                # Unfunded SEP-31 records (scanner probes or senders who never paid on-chain)
+                # hold no customer funds and should not page.
+                continue
+            if status == "pending_receiver" and age >= 30 * 60:
+                result[key] = f"{label}: funded but stuck in pending_receiver for over 30 minutes"
         elif status.startswith("pending_user"):
             if network == "mainnet" and age >= 6 * 3600:
                 result[key] = f"{label}: unfinished ({status}) for over 6 hours"
