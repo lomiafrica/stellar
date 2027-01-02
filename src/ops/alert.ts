@@ -17,7 +17,7 @@ export function setAlertFetch(next: AlertFetch | undefined): void {
 }
 
 /**
- * Log the event and, when ALERT_WEBHOOK_URL is set, POST a Slack-shaped `{ text }`.
+ * Log the event and, when ALERT_WEBHOOK_URL is set, POST a Buzz webhook `{ text }`.
  * A missing URL or a dead endpoint does not throw.
  */
 export async function notifyAlert(

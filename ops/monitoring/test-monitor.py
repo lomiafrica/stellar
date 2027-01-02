@@ -52,6 +52,23 @@ try:
  assert "mainnet:sep31:unfunded-1" not in alerts
  assert "mainnet:sep31:unfunded-2" not in alerts
  assert "mainnet:sep31:funded-1" in alerts and "funded" in alerts["mainnet:sep31:funded-1"]
+
+ # SEP-24 pending_user_transfer_start: unfunded ignored, funded >6h alerted, funded <6h & testnet ignored
+ stale_ts = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(now - 7 * 3600))
+ fresh_ts = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(now - 2 * 3600))
+ m.pg = lambda db, sql: [
+  {"sep": "sep24", "id": "unfunded-dep", "kind": "deposit", "status": "pending_user_transfer_start", "started_at": stale_ts, "updated_at": stale_ts, "stellar_transaction_id": None, "transfer_received_at": None},
+  {"sep": "sep24", "id": "unfunded-wd", "kind": "withdrawal", "status": "pending_user_transfer_start", "started_at": stale_ts, "updated_at": stale_ts, "stellar_transaction_id": None, "transfer_received_at": None},
+  {"sep": "sep24", "id": "funded-stale", "kind": "deposit", "status": "pending_user_transfer_start", "started_at": stale_ts, "updated_at": stale_ts, "stellar_transaction_id": None, "transfer_received_at": stale_ts},
+  {"sep": "sep24", "id": "funded-fresh", "kind": "deposit", "status": "pending_user_transfer_start", "started_at": fresh_ts, "updated_at": fresh_ts, "stellar_transaction_id": "txhash999", "transfer_received_at": fresh_ts},
+ ]
+ alerts = m.transactions("mainnet", now - 86400, now)
+ assert "mainnet:sep24:unfunded-dep" not in alerts
+ assert "mainnet:sep24:unfunded-wd" not in alerts
+ assert "mainnet:sep24:funded-stale" in alerts and "funded" in alerts["mainnet:sep24:funded-stale"]
+ assert "mainnet:sep24:funded-fresh" not in alerts
+ testnet_alerts = m.transactions("testnet", now - 86400, now)
+ assert "testnet:sep24:funded-stale" not in testnet_alerts
 finally:
  m.pg = orig_pg
-print("sep31 monitor filter tests passed")
+print("sep31 + sep24 monitor filter tests passed")

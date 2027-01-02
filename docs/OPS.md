@@ -63,7 +63,7 @@ curl -sS -X POST "$PUBLIC_BASE_URL/ops/reconcile/review/$PAYOUT_ID/close" \
 
 ## Alerts
 
-`ALERT_WEBHOOK_URL` receives `{ "text": "…" }` (Slack incoming webhook). When it is unset, the same events are only JSON lines on stdout.
+`ALERT_WEBHOOK_URL` receives `{ "text": "…" }` (Buzz incoming webhook). When it is unset, the same events are only JSON lines on stdout.
 
 | Event                         | Meaning                                                                                         |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- |
