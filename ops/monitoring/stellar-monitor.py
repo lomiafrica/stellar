@@ -172,7 +172,7 @@ def sqltime(t):
 
 
 TX_UNION = " union all ".join(
-    f"select '{sep}' as sep, id, {chr(39) + 'payment' + chr(39) if sep == 'sep31' else 'kind'} as kind, status, started_at, updated_at, stellar_transaction_id, transfer_received_at from {sep}_transaction"
+    f"select '{sep}' as sep, id, {literal('payment') if sep == 'sep31' else 'kind'} as kind, status, started_at, updated_at, stellar_transaction_id, transfer_received_at from {sep}_transaction"
     for sep in ("sep6", "sep24", "sep31")
 )
 
