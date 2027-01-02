@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { notifyAlert, setAlertFetch } from "../src/ops/alert.js";
 
-test("alert posts slack-shaped text when a URL is set", async () => {
+test("alert posts Buzz text payload when a URL is set", async () => {
   process.env.ALERT_WEBHOOK_URL = "https://alerts.example.test/hook";
   let seen = "";
   setAlertFetch(async (_url, init) => {

@@ -56,7 +56,7 @@ keys or customer data. The anchor only serves testnet assets.
   triggered by the GitHub Live run and by hand (`POST /ops/reconcile/run`).
 - **Review queue** for breaks: `/ops/reconcile/review`, closed only with a
   written note. The T2 evidence links the empty queue.
-- **Alerts** to Slack on `ALERT_WEBHOOK_URL` (`bridge.error`, `tx.send_error`);
+- **Alerts** to Buzz on `ALERT_WEBHOOK_URL` (`bridge.error`, `tx.send_error`);
   without it, the same events are JSON lines on stdout.
 - **Daily Live workflow** on GitHub exercises the full path and fails loudly.
 - **Runbook** (`docs/OPS.md`): stuck transaction, missed webhook, key rotation.
